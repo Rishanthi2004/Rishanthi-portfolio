@@ -104,9 +104,15 @@ function LiveWebsiteFrontPage({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.32);
   const [loaded, setLoaded] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
     setLoaded(false);
+    setTimedOut(false);
+    const timer = window.setTimeout(() => {
+      setTimedOut(true);
+    }, 6000);
+    return () => window.clearTimeout(timer);
   }, [project.liveUrl]);
 
   useEffect(() => {
@@ -163,29 +169,34 @@ function LiveWebsiteFrontPage({
           </p>
         </div>
 
-        <p className="text-[11px] text-[#7D7496]">Loading live front page preview…</p>
+        <p className="text-[11px] text-[#7D7496]">
+          {timedOut ? 'Interactive site card · Click to open live site' : 'Loading live front page preview…'}
+        </p>
       </div>
 
       {/* Scaled Live Website Front Page Preview */}
-      <iframe
-        src={project.liveUrl}
-        title={`${project.title} live website front page preview`}
-        loading={compact ? 'lazy' : 'eager'}
-        scrolling="no"
-        tabIndex={-1}
-        aria-hidden="true"
-        sandbox="allow-scripts allow-same-origin"
-        onLoad={() => setLoaded(true)}
-        style={{
-          width: `${DESKTOP_VIEWPORT_WIDTH}px`,
-          height: `${DESKTOP_VIEWPORT_HEIGHT}px`,
-          transform: `scale(${scale})`,
-          transformOrigin: 'top left',
-        }}
-        className={`pointer-events-none absolute left-0 top-0 border-0 bg-white transition-opacity duration-500 ${
-          loaded ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      {!timedOut && (
+        <iframe
+          src={project.liveUrl}
+          title={`${project.title} live website front page preview`}
+          loading={compact ? 'lazy' : 'eager'}
+          scrolling="no"
+          tabIndex={-1}
+          aria-hidden="true"
+          sandbox="allow-scripts allow-same-origin"
+          onLoad={() => setLoaded(true)}
+          onError={() => setTimedOut(true)}
+          style={{
+            width: `${DESKTOP_VIEWPORT_WIDTH}px`,
+            height: `${DESKTOP_VIEWPORT_HEIGHT}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+          }}
+          className={`pointer-events-none absolute left-0 top-0 border-0 bg-white transition-opacity duration-500 ${
+            loaded ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      )}
     </div>
   );
 }
@@ -572,12 +583,15 @@ export function ProjectsSection() {
                 ] as const
               ).map((tab) => {
                 const selected = categoryFilter === tab.key;
+                const tabId = `projects-tab-${tab.key.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
                 return (
                   <button
                     key={tab.key}
+                    id={tabId}
                     type="button"
                     role="tab"
                     aria-selected={selected}
+                    aria-controls="projects-showcase-tabpanel"
                     onClick={() => setCategoryFilter(tab.key)}
                     className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 tabular-nums ${
                       selected
@@ -593,14 +607,13 @@ export function ProjectsSection() {
 
             {/* Layout Switcher (Stage default, Grid optional) */}
             <div
-              role="tablist"
+              role="group"
               aria-label="Project showcase layout"
               className="inline-flex items-center gap-1 rounded-xl border border-[#E7DDFC] bg-[#FAF8FF] p-1"
             >
               <button
                 type="button"
-                role="tab"
-                aria-selected={viewMode === 'stage'}
+                aria-pressed={viewMode === 'stage'}
                 onClick={() => setViewMode('stage')}
                 className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
                   viewMode === 'stage'
@@ -614,8 +627,7 @@ export function ProjectsSection() {
 
               <button
                 type="button"
-                role="tab"
-                aria-selected={viewMode === 'grid'}
+                aria-pressed={viewMode === 'grid'}
                 onClick={() => setViewMode('grid')}
                 className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
                   viewMode === 'grid'
@@ -630,6 +642,11 @@ export function ProjectsSection() {
           </div>
         </div>
 
+        <div
+          id="projects-showcase-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`projects-tab-${categoryFilter.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+        >
         {/* Mode 1: Interactive 3D Stage + Scrollable Editorial Index */}
         {viewMode === 'stage' ? (
           <div
@@ -832,6 +849,7 @@ export function ProjectsSection() {
             ))}
           </div>
         )}
+        </div>
       </div>
     </section>
   );

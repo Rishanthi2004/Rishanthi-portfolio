@@ -168,7 +168,7 @@ export function HeroSpotlight() {
           <ImageWithFallback
             src={SITE_CONFIG.heroImages.leftRevealPhoto}
             alt={SITE_CONFIG.heroImages.leftRevealAlt}
-            loading="eager"
+            loading="lazy"
             className="h-full w-full object-contain object-top scale-[1.12] sm:scale-[1.16] lg:scale-[1.2] origin-top"
           />
         </div>
@@ -178,7 +178,7 @@ export function HeroSpotlight() {
           <ImageWithFallback
             src={SITE_CONFIG.heroImages.rightRevealPhoto}
             alt={SITE_CONFIG.heroImages.rightRevealAlt}
-            loading="eager"
+            loading="lazy"
             className="h-full w-full object-contain object-top scale-[1.12] sm:scale-[1.16] lg:scale-[1.2] origin-top"
           />
         </div>

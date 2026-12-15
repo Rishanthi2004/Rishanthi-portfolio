@@ -96,12 +96,15 @@ export function SkillsSection() {
           >
             {FILTER_CATEGORIES.map((category) => {
               const isSelected = selectedCategory === category;
+              const tabId = `skills-tab-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
               return (
                 <button
                   key={category}
+                  id={tabId}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
+                  aria-controls="skills-tabpanel"
                   onClick={() => setSelectedCategory(category)}
                   className={`min-h-[34px] rounded-lg px-3 py-1 text-xs font-medium transition-all duration-200 whitespace-nowrap shrink-0 ${
                     isSelected
@@ -117,7 +120,12 @@ export function SkillsSection() {
         </div>
 
         {/* Compact Animated Skills Grid */}
-        <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        <div
+          id="skills-tabpanel"
+          role="tabpanel"
+          aria-labelledby={`skills-tab-${selectedCategory.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+          className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+        >
           {visibleSkills.map((skill, idx) => {
             const Icon = SKILL_ICON_MAP[skill.id] || Code2;
 

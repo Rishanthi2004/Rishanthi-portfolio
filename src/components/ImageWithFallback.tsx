@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image as ImageIcon } from 'lucide-react';
 
 interface ImageWithFallbackProps {
@@ -19,6 +19,10 @@ export function ImageWithFallback({
   decoding = 'async',
 }: ImageWithFallbackProps) {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   if (hasError) {
     return (
